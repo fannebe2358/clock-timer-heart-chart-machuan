@@ -1,0 +1,224 @@
+"""
+Topic 3: Clock, Timer and Heart-Shape Chart
+Author: Machuan (fannebe2358)
+Course: Python Course Design
+
+Core Features:
+1. 7-segment digital clock (hours/minutes/seconds)
+2. Analog clock with date and weekday
+3. Heart-shape / heartbeat chart prototype
+"""
+
+import time
+import datetime
+import turtle
+
+# ---------- 7-Segment Digital Clock ----------
+DIGITS = {
+    "0": ["111", "101", "101", "101", "111"],
+    "1": ["010", "010", "010", "010", "010"],
+    "2": ["111", "001", "111", "100", "111"],
+    "3": ["111", "001", "111", "001", "111"],
+    "4": ["101", "101", "111", "001", "001"],
+    "5": ["111", "100", "111", "001", "111"],
+    "6": ["111", "100", "111", "101", "111"],
+    "7": ["111", "001", "001", "001", "001"],
+    "8": ["111", "101", "111", "101", "111"],
+    "9": ["111", "101", "111", "001", "111"],
+}
+
+WEEKDAYS = ["星期一", "星期二", "星期三", "星期四", "星期五", "星期六", "星期日"]
+
+
+def draw_digit(digit_char, x, y, color, size=20):
+    """Draw a single 7-segment style digit at (x, y)."""
+    pattern = DIGITS.get(digit_char)
+    if not pattern:
+        return
+    turtle.pencolor(color)
+    turtle.pensize(4)
+    for row in range(5):
+        for col in range(3):
+            if pattern[row][col] == "1":
+                turtle.penup()
+                turtle.goto(x + col * size, y - row * size)
+                turtle.pendown()
+                turtle.dot(size * 0.8, color)
+
+
+def draw_digital_time(hour, minute, second, t):
+    """Draw HH 时 MM 分 SS 秒 with red/green/blue digits."""
+    t.clear()
+    h_str = f"{hour:02d}"
+    m_str = f"{minute:02d}"
+    s_str = f"{second:02d}"
+
+    # Hours (red)
+    draw_digit(h_str[0], -320, 80, "red", 25)
+    draw_digit(h_str[1], -245, 80, "red", 25)
+    t.penup(); t.goto(-200, 30); t.pencolor("red")
+    t.write("时", font=("Arial", 16, "normal"))
+
+    # Minutes (green)
+    draw_digit(m_str[0], -130, 80, "green", 25)
+    draw_digit(m_str[1], -55, 80, "green", 25)
+    t.penup(); t.goto(-10, 30); t.pencolor("green")
+    t.write("分", font=("Arial", 16, "normal"))
+
+    # Seconds (blue)
+    draw_digit(s_str[0], 60, 80, "blue", 25)
+    draw_digit(s_str[1], 135, 80, "blue", 25)
+    t.penup(); t.goto(180, 30); t.pencolor("blue")
+    t.write("秒", font=("Arial", 16, "normal"))
+
+
+# ---------- Analog Clock ----------
+def draw_analog_clock(t):
+    """Draw clock face, ticks, numbers, date, and weekday."""
+    t.clear()
+    t.penup()
+    t.goto(0, -200)
+    t.pendown()
+    t.pensize(3)
+    t.circle(200)
+
+    # Hour ticks and numbers
+    for i in range(12):
+        angle = i * 30
+        t.penup()
+        t.goto(0, 0)
+        t.setheading(90 - angle)
+        t.forward(170)
+        t.pendown()
+        if i % 3 == 0:
+            t.pensize(5)
+            t.forward(20)
+            t.penup()
+            t.forward(15)
+            t.write(str(12 if i == 0 else i), align="center", font=("Arial", 12, "bold"))
+        else:
+            t.pensize(2)
+            t.dot(5)
+        t.penup()
+
+    # Minute dots
+    for i in range(60):
+        if i % 5 != 0:
+            angle = i * 6
+            t.penup()
+            t.goto(0, 0)
+            t.setheading(90 - angle)
+            t.forward(190)
+            t.pendown()
+            t.dot(3)
+
+    now = datetime.datetime.now()
+    weekday = WEEKDAYS[now.weekday()]
+    date_str = f"{now.year}年{now.month}月{now.day}日"
+
+    # Date & weekday text
+    t.penup()
+    t.goto(0, 60)
+    t.write(weekday, align="center", font=("SimHei", 14, "bold"))
+    t.goto(0, -90)
+    t.write(date_str, align="center", font=("SimHei", 12, "bold"))
+
+    # Hands (hour, minute, second)
+    h_angle = 90 - (now.hour % 12 * 30 + now.minute * 0.5)
+    m_angle = 90 - (now.minute * 6 + now.second * 0.1)
+    s_angle = 90 - (now.second * 6)
+
+    # Hour hand
+    t.penup(); t.goto(0, 0); t.setheading(h_angle); t.pendown()
+    t.pensize(5); t.forward(100)
+
+    # Minute hand
+    t.penup(); t.goto(0, 0); t.setheading(m_angle); t.pendown()
+    t.pensize(3); t.forward(140)
+
+    # Second hand
+    t.penup(); t.goto(0, 0); t.setheading(s_angle); t.pendown()
+    t.pencolor("red"); t.pensize(1); t.forward(160)
+    t.pencolor("black")
+
+
+# ---------- Heart-Shape / Heartbeat Chart ----------
+def draw_heartbeat_chart(t):
+    """Draw a simple heartbeat/LOVE timer chart."""
+    t.clear()
+    t.penup()
+    t.goto(-250, -250)
+    t.pendown()
+
+    # Axes
+    t.pensize(2)
+    for _ in range(2):
+        t.forward(500)
+        t.left(90)
+
+    # Label
+    t.penup()
+    t.goto(-230, 210)
+    t.pendown()
+    t.write("LOVE = 9.4s", font=("Arial", 12, "normal"))
+
+    # Heartbeat spikes in red
+    t.pencolor("red")
+    t.pensize(2)
+    x = -200
+    for cycle in range(2):
+        for _ in range(5):
+            t.penup(); t.goto(x, -50); t.pendown()
+            t.setheading(70)
+            t.forward(25)
+            t.setheading(110)
+            t.backward(25)
+            x += 18
+        x += 120
+
+
+# ---------- Main ----------
+def main():
+    screen = turtle.Screen()
+    screen.setup(800, 750)
+    screen.bgcolor("white")
+    screen.title("Clock, Timer and Heart Chart - Machuan")
+    screen.tracer(0)
+
+    pen = turtle.Turtle()
+    pen.hideturtle()
+
+    # Draw static heartbeat chart once
+    chart_pen = turtle.Turtle()
+    chart_pen.hideturtle()
+    draw_heartbeat_chart(chart_pen)
+
+    # Digital clock at top
+    digital_pen = turtle.Turtle()
+    digital_pen.hideturtle()
+
+    # Analog clock at center
+    analog_pen = turtle.Turtle()
+    analog_pen.hideturtle()
+
+    while True:
+        now = datetime.datetime.now()
+        screen.tracer(0)
+        draw_digital_time(now.hour, now.minute, now.second, digital_pen)
+
+        # Move analog clock slightly below digital
+        analog_pen.clear()
+        analog_pen.penup()
+        analog_pen.goto(0, -30)
+        analog_pen.pendown()
+        draw_analog_clock(analog_pen)
+
+        screen.update()
+        time.sleep(1)
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except turtle.Terminator:
+        pass
